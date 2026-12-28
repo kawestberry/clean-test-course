@@ -3,39 +3,36 @@ name: Lesson 5 DAST
 on:
   push:
     branches:
-      - lesson-5
-
-permissions:
-  contents: read
-
+      - lesson-5-complete
 jobs:
-  deploy:
+  function_test:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v7
-      - name: Build frontend (remove if build/ is already committed)
-        run: |
-          npm ci
-          npm run build
+      - uses: actions/checkout@v7.0.1
+      - run: npm install
+      - name: Run functional tests
+        run: npm test -- --coverage --watchAll=false
+  deploy:
+    needs: [function_test]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: npm install && npm run build
       - name: Generate deployment package
         run: zip -r deploy.zip build Dockerfile
-      - name: Upload deployment package
-        uses: actions/upload-artifact@v7
-        with:
-          name: deploy-package
-          path: frontend/deploy.zip
       - name: '**PLACEHOLDER** Deploy to Elastic Beanstalk'
-        run: echo "Placeholder for Deployment"
-
+        run: echo Placeholder for Deployment
   security_test:
     needs: [deploy]
     runs-on: ubuntu-latest
     steps:
-      - name: ZAP Baseline Scan
+      - name: Dynamic Application Security Scan
         uses: zaproxy/action-baseline@v0.15.0
         with:
-          target: 'https://hangryhippo.quantic.host'
-          token: ${{ secrets.GITHUB_TOKEN }}
+          target: 'https://hangryhippo.quantic.host/'
