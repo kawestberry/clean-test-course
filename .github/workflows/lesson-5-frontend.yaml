@@ -5,6 +5,9 @@ on:
     branches:
       - lesson-5
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -12,7 +15,7 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build frontend (remove if build/ is already committed)
         run: |
           npm ci
@@ -20,7 +23,7 @@ jobs:
       - name: Generate deployment package
         run: zip -r deploy.zip build Dockerfile
       - name: Upload deployment package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: deploy-package
           path: frontend/deploy.zip
